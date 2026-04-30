@@ -1,53 +1,127 @@
-// import Animated, { useAnimatedRef, useSharedValue } from "react-native-reanimated";
+import { useEffect } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, {
+    Easing,
+    scrollTo,
+    useAnimatedReaction,
+    useAnimatedRef,
+    useSharedValue,
+    withRepeat,
+    withTiming,
+} from 'react-native-reanimated';
 
-// const iconDataSets = {
-//     set1: [
-//         { emoji: "🍔", label: "Burgers", color: '#FFE5CC' },
-//         { emoji: "🍕", label: "Pizza", color: '#F4D03F' },
-//         { emoji: "🍣", label: "Sushi", color: '#F8D7DA' },
-//         { emoji: "🥗", label: "Salads", color: '#D5EDDA' },
-//         { emoji: "🍜", label: "Noodles", color: '#E8F4F8' },
-//     ],
-//     set2: [
-//         { emoji: '🎮', color: '#D1ECF1' },
-//         { emoji: '🎧', color: '#E2E3E5' },
-//         { emoji: '☕', color: '#F4D03F' },
-//         { emoji: '🍿', color: '#FFE5CC' },
-//         { emoji: '🥤', color: '#F8D7DA' },
-//     ],
-//     set3: [
-//         { emoji: '🍰', color: '#FADBD8' },
-//         { emoji: '🍦', color: '#D1ECF1' },
-//         { emoji: '🍪', color: '#FFE5CC' },
-//         { emoji: '🎲', color: '#D5EDDA' },
-//         { emoji: '🕹️', color: '#E2E3E5' },
-//     ],
-// }
+const iconDataSets = {
+  set1: [
+    { emoji: '🍕', color: '#FFE5CC' },
+    { emoji: '🍔', color: '#F4D03F' },
+    { emoji: '🍟', color: '#F8D7DA' },
+    { emoji: '🌮', color: '#D5EDDA' },
+    { emoji: '🍗', color: '#FADBD8' },
+  ],
+  set2: [
+    { emoji: '🎮', color: '#D1ECF1' },
+    { emoji: '🎧', color: '#E2E3E5' },
+    { emoji: '☕', color: '#F4D03F' },
+    { emoji: '🍿', color: '#FFE5CC' },
+    { emoji: '🥤', color: '#F8D7DA' },
+  ],
+  set3: [
+    { emoji: '🍰', color: '#FADBD8' },
+    { emoji: '🍦', color: '#D1ECF1' },
+    { emoji: '🍪', color: '#FFE5CC' },
+    { emoji: '🎲', color: '#D5EDDA' },
+    { emoji: '🕹️', color: '#E2E3E5' },
+  ],
+};
 
-// const ITEM_HEIGHT = 160;
-// const SCROLL_SPEED = 20; // pixels per second   
-// const GAP = 10; // gap between icons
+const ITEM_HEIGHT = 160;
+const SCROLL_SPEED = 20; // pixels per second
+const GAP = 10; // gap between items from styles
 
-// interface SmoothInfiniteScrollProps {
-//     scrollDirection: "up" | "down";
-//     iconSet?: 'set1' | 'set2' | 'set3';
-// }
+interface SmoothInfiniteScrollProps {
+  scrollDirection?: 'up' | 'down';
+  iconSet?: 'set1' | 'set2' | 'set3';
+}
 
-// const SmoothInfiniteScroll = ({ scrollDirection = "down", iconSet = "set1" }: SmoothInfiniteScrollProps) => {
-//     const scrollY = useSharedValue(0);
-//     const scrollRef = useAnimatedRef<Animated.ScrollView>();
+const SmoothInfiniteScroll = ({
+  scrollDirection = 'down',
+  iconSet = 'set1',
+}: SmoothInfiniteScrollProps) => {
+  const scrollRef = useAnimatedRef<Animated.ScrollView>();
+  const scrollY = useSharedValue(0);
 
-//     return (
-//         <Animated.ScrollView
-//             ref={scrollRef}
-//             horizontal
-//         >
-            
-//         </Animated.ScrollView>
+  const iconData = iconDataSets[iconSet];
+  const items = [...iconData, ...iconData];
+  const totalContentHeight = iconData.length * ITEM_HEIGHT;
 
-//     )
-// }
-    
+  // Calculate total wrap height including gaps between items
+  // Each item has a gap after it (except conceptually the last, but we're wrapping)
+  const totalWrapHeight = totalContentHeight + iconData.length * GAP;
 
+  useEffect(() => {
+    // Calculate duration based on SCROLL_SPEED and total distance
+    const duration = (totalWrapHeight / SCROLL_SPEED) * 1000; // convert to milliseconds
 
-// console.log(iconDataSets.set1,ITEM_HEIGHT,SCROLL_SPEED,GAP,SCROLL_SPEED)
+    if (scrollDirection === 'down') {
+      // Start at 0, animate to totalWrapHeight
+      scrollY.value = 0;
+      scrollY.value = withRepeat(
+        withTiming(totalWrapHeight, { 
+          duration,
+          easing: Easing.linear,
+        }),
+        -1, // infinite repeats
+        false // don't reverse
+      );
+    } else {
+      // Start at totalWrapHeight, animate to 0
+      scrollY.value = totalWrapHeight;
+      scrollY.value = withRepeat(
+        withTiming(0, { 
+          duration,
+          easing: Easing.linear,
+        }),
+        -1, // infinite repeats
+        false // don't reverse
+      );
+    }
+  }, [scrollDirection, totalWrapHeight, scrollY]);
+
+  useAnimatedReaction(
+    () => scrollY.value,
+    (y) => {
+      scrollTo(scrollRef, 0, y, false);
+    },
+    [scrollRef]
+  );
+
+  return (
+    <Animated.ScrollView
+      contentContainerStyle={styles.container}
+      ref={scrollRef}
+      scrollEnabled={false}
+      showsVerticalScrollIndicator={false}>
+      {items.map((item, idx) => (
+        <View key={idx} style={[styles.iconContainer, { backgroundColor: item.color }]}>
+          <Text style={{ fontSize: 40 }}>{item.emoji}</Text>
+        </View>
+      ))}
+    </Animated.ScrollView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    gap: 10,
+    paddingVertical: 0,
+  },
+  iconContainer: {
+    width: 160,
+    height: ITEM_HEIGHT,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 20,
+    marginHorizontal: 5,
+  },
+});
+export default SmoothInfiniteScroll;

@@ -1,8 +1,9 @@
+import { Link } from "expo-router";
 import { Image, Text as RNText, StyleSheet, TouchableOpacity, View } from "react-native";
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import AppleAuthButton from "../../../components/auth/AppleAuthButton";
 import GoogleAuthButton from "../../../components/auth/GoogleAuthButton";
-import { Fonts } from "../../../constants/theme";
+import CommonScroll from "../../../components/public/CommonScroll";
 
 export default function Index() {
   const openWebBrowser = () => {
@@ -13,14 +14,10 @@ export default function Index() {
       style={styles.container}
     >
       {/* TOP */}
-      <View style={styles.infiniteScrollContainer}>
-        {/* <View>
-          <SmoothInfiniteScroll scrollDirection="down"  iconSet="set1/>
-        </View> */}
-      </View>
+      <CommonScroll />
       {/* BOTTOM */}
       <View style={styles.contentContainer}>
-        <Image source={require('../../../assets/images/icon.png')} style={styles.brandLogo} resizeMode="contain" />
+        <Image source={require('../../../assets/images/umami-logo.png')} style={styles.brandLogo} resizeMode="contain" />
         <Animated.View entering={FadeInDown} style={styles.taglineContainer}>
           <RNText style={styles.tagline}>Umami, Food Delivery</RNText>
         </Animated.View>
@@ -34,9 +31,11 @@ export default function Index() {
             <GoogleAuthButton />
           </Animated.View>
           <Animated.View entering={FadeInDown.delay(300)}>
-            <TouchableOpacity style={styles.otherButton}>
-              <RNText style={styles.otherButtonRNText}>Other options</RNText>
-            </TouchableOpacity>
+            <Link href={'/(app)/(public)/other-options'} asChild>
+              <TouchableOpacity style={styles.otherButton}>
+                <RNText style={styles.otherButtonRNText}>Other options</RNText>
+              </TouchableOpacity>
+            </Link>
           </Animated.View>
         </View>
 
@@ -76,7 +75,7 @@ const styles = StyleSheet.create({
   },
   brandLogo: {
     width: '100%',
-    height: 48,
+    height: 70,
     marginBottom: 20
   },
   taglineContainer: {
@@ -86,7 +85,7 @@ const styles = StyleSheet.create({
   },
   tagline: {
     fontSize: 30,
-    fontFamily: Fonts.brandBlack,
+    fontFamily: 'Nunito_900Black',
     textAlign: "center",
     lineHeight: 36,
   },
